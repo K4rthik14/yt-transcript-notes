@@ -12,8 +12,18 @@ Run locally with:
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
-from backend.schemas import TranscriptRequest, TranscriptResponse
+from backend.schemas import (
+    GenerateNotesRequest,
+    GenerateNotesResponse,
+    MAX_OUTPUT_TOKENS_MAX,
+    MAX_OUTPUT_TOKENS_MIN,
+    TEMPERATURE_MAX,
+    TEMPERATURE_MIN,
+    TranscriptRequest,
+    TranscriptResponse,
+)
 
+from src.utils.constant import MIN_TRANSCRIPT_LENGTH, NOTE_STYLES
 from src.utils.helper import calculate_text_stats
 
 app = FastAPI(
@@ -73,3 +83,83 @@ def fetch_youtube_transcript(
         word_count=word_count,
         character_count=character_count,
     )
+
+
+@app.post("/api/notes/generate", response_model=GenerateNotesResponse)
+def generate_notes(request: GenerateNotesRequest) -> GenerateNotesResponse:
+    """Generate structured Markdown notes from a transcript.
+
+    Reuses the existing ``NoteGenerator`` from ``src/llm/generator.py``
+    (which itself reuses ``GeminiClient`` and the prompt templates in
+    ``src/prompts/``) instead of duplicating the Gemini logic.
+    """
+    clean_text = request.transcript.strip()
+
+    if not clean_text:
+        raise HTTPException(
+            status_code=400,
+            detail="Please paste a transcript first.",
+        )
+
+    if len(clean_text) < MIN_TRANSCRIPT_LENGTH:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                f"Transcript is too short. Minimum requirement is "
+                f"{MIN_TRANSCRIPT_LENGTH} characters "
+                f"(currently {len(clean_text)} characters)."
+            ),
+        )
+
+    if request.note_style not in NOTE_STYLES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unsupported note style: {request.note_style}",
+        )
+
+    if not TEMPERATURE_MIN <= request.temperature <= TEMPERATURE_MAX:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                f"Temperature must be between {TEMPERATURE_MIN} and "
+                f"{TEMPERATURE_MAX}."
+            ),
+        )
+
+    if not (
+        MAX_OUTPUT_TOKENS_MIN
+        <= request.max_output_tokens
+        <= MAX_OUTPUT_TOKENS_MAX
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                f"max_output_tokens must be between {MAX_OUTPUT_TOKENS_MIN} "
+                f"and {MAX_OUTPUT_TOKENS_MAX}."
+            ),
+        )
+
+    try:
+        # Imported lazily so the app still boots if the optional
+        # google-generativeai dependency is unavailable.
+        from src.llm.generator import NoteGenerator
+
+        generator = NoteGenerator()
+        markdown = generator.generate(
+            transcript=clean_text,
+            note_style=request.note_style,
+            model_name=request.model_name,
+            temperature=request.temperature,
+            max_output_tokens=request.max_output_tokens,
+        )
+    except (ValueError, RuntimeError) as e:
+        # Missing/invalid API key, Gemini API failure, or prompt load
+        # failure. These already carry user-facing messages.
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Unexpected error: {e}",
+        )
+
+    return GenerateNotesResponse(markdown=markdown)
