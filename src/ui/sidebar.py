@@ -1,94 +1,100 @@
-"""Sidebar UI component for app settings and information."""
+"""Sidebar: setup status + advanced options only.
+
+Core flow (transcript, style, generate) lives in the main column so
+customers never have to hunt through the sidebar.
+"""
 
 import streamlit as st
 
 from src.llm.client import is_configured
-from src.services.prompt_loader import list_note_styles
-from src.utils.constant import GEMINI_MODELS
+from src.utils.constant import (
+    CREATIVITY_OPTIONS,
+    GEMINI_MODELS,
+    LENGTH_OPTIONS,
+)
+
+
+def _label_for_value(options: dict[str, float | int], value: float | int) -> str:
+    for label, opt_value in options.items():
+        if opt_value == value:
+            return label
+    return list(options.keys())[0]
 
 
 def render_sidebar() -> None:
-    """Render application settings and controls in the sidebar."""
+    """Render setup checklist, friendly advanced options, and about."""
     with st.sidebar:
-        st.header("⚙️ Settings")
+        st.header("Setup")
 
-        if not is_configured():
+        if is_configured():
+            st.success("API key connected.", icon="✅")
+        else:
             st.warning(
-                "GEMINI_API_KEY not set. Add it to `.env` or "
-                "Streamlit secrets to enable generation.",
+                "Add your `GEMINI_API_KEY` to `.env` or Streamlit secrets, "
+                "then reload to enable Generate.",
                 icon="🔑",
             )
 
-        st.subheader("Model Configuration")
+        with st.expander("Advanced options"):
+            model_index = (
+                GEMINI_MODELS.index(st.session_state.selected_model)
+                if st.session_state.selected_model in GEMINI_MODELS
+                else 0
+            )
+            st.session_state.selected_model = st.selectbox(
+                "Model",
+                options=GEMINI_MODELS,
+                index=model_index,
+                help="Faster model = quicker notes. Pro = deeper notes.",
+            )
 
-        model_index = (
-            GEMINI_MODELS.index(st.session_state.selected_model)
-            if st.session_state.selected_model in GEMINI_MODELS
-            else 0
-        )
+            current_creativity = _label_for_value(
+                CREATIVITY_OPTIONS, st.session_state.temperature
+            )
+            creativity_label = st.selectbox(
+                "Creativity",
+                options=list(CREATIVITY_OPTIONS.keys()),
+                index=list(CREATIVITY_OPTIONS.keys()).index(current_creativity),
+                help="Precise sticks to the transcript. Creative adds flair.",
+            )
+            st.session_state.temperature = CREATIVITY_OPTIONS[creativity_label]
 
-        st.session_state.selected_model = st.selectbox(
-            "Gemini Model",
-            options=GEMINI_MODELS,
-            index=model_index,
-            help="Select the Gemini model to use for notes generation.",
-        )
+            current_length = _label_for_value(
+                LENGTH_OPTIONS, st.session_state.max_tokens
+            )
+            length_label = st.selectbox(
+                "Note length",
+                options=list(LENGTH_OPTIONS.keys()),
+                index=list(LENGTH_OPTIONS.keys()).index(current_length),
+                help="Longer notes cover more detail.",
+            )
+            st.session_state.max_tokens = LENGTH_OPTIONS[length_label]
 
-        st.session_state.temperature = st.slider(
-            "Temperature",
-            min_value=0.0,
-            max_value=1.0,
-            value=float(st.session_state.temperature),
-            step=0.05,
-            help="Higher values are more creative, lower more deterministic.",
-        )
-
-        st.session_state.max_tokens = st.slider(
-            "Max Output Tokens",
-            min_value=512,
-            max_value=8192,
-            value=int(st.session_state.max_tokens),
-            step=256,
-            help="Maximum length of generated notes in tokens.",
-        )
-
-        st.divider()
-
-        st.subheader("Output Configuration")
-
-        styles = list_note_styles()
-        if st.session_state.selected_style not in styles:
-            st.session_state.selected_style = styles[0] if styles else ""
-        style_index = styles.index(st.session_state.selected_style) if styles else 0
-
-        st.session_state.selected_style = st.selectbox(
-            "Note Style",
-            options=styles,
-            index=style_index,
-            help="Choose how the transcript should be transformed. "
-            "Drop a custom *.md template with {{transcript}} into "
-            "src/prompts/ to add your own style.",
-        )
-
-        st.session_state.include_frontmatter = st.checkbox(
-            "Obsidian frontmatter",
-            value=bool(st.session_state.get("include_frontmatter", True)),
-            help="Prepend YAML title/source/style/model/date/tags.",
-        )
-
-        st.session_state.enable_streaming = st.checkbox(
-            "Stream output",
-            value=bool(st.session_state.get("enable_streaming", True)),
-            help="Render tokens live for short transcripts.",
-        )
+            st.session_state.include_frontmatter = st.checkbox(
+                "Obsidian frontmatter",
+                value=bool(st.session_state.get("include_frontmatter", True)),
+                help="Adds title, source, date, and tags on top.",
+            )
+            st.session_state.enable_streaming = st.checkbox(
+                "Stream output",
+                value=bool(st.session_state.get("enable_streaming", True)),
+                help="Show notes as they generate.",
+            )
 
         st.divider()
 
+        if st.button("↺ Start over", use_container_width=True):
+            st.session_state.generated_notes = ""
+            st.session_state.transcript = ""
+            st.session_state.transcript_text_area = ""
+            st.session_state.youtube_url = ""
+            st.session_state.last_saved_path = ""
+            st.session_state.show_copy_box = False
+            st.rerun()
+
+        st.divider()
         st.markdown("### About")
         st.write(
-            "Convert YouTube transcripts into structured, "
-            "Obsidian-ready Markdown notes using AI."
+            "Paste a transcript, pick a style, get notes you can keep in Obsidian."
         )
-
-        st.divider()
-        st.caption("🚀 Built with Streamlit + Gemini")
+        st.caption("Built with Streamlit + Gemini")

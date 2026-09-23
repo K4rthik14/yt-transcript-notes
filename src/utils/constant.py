@@ -35,3 +35,26 @@ CHARS_PER_TOKEN: int = 4
 MAX_CHUNK_CHARS: int = 30_000
 
 MAX_HISTORY_ITEMS: int = 20
+
+# Plain-language descriptions shown next to each note style.
+STYLE_DESCRIPTIONS: dict[str, str] = {
+    "Study Notes": "Structured revision notes: summary, concepts, takeaways.",
+    "Summary": "Short high-level overview in a few minutes.",
+    "Cheat Sheet": "Quick-reference tables, commands, and gotchas.",
+    "Atomic Notes": "Small linked notes for your Obsidian vault.",
+    "Flashcards": "Q&A cards and a quiz for active recall.",
+    "Mindmap": "Visual Mermaid mindmap plus branch notes.",
+}
+
+# Friendly labels -> raw values (keeps sidebar jargon-free).
+CREATIVITY_OPTIONS: dict[str, float] = {
+    "Precise": 0.3,
+    "Balanced": 0.7,
+    "Creative": 1.0,
+}
+
+LENGTH_OPTIONS: dict[str, int] = {
+    "Concise": 2048,
+    "Detailed": 4096,
+    "Comprehensive": 8192,
+}
