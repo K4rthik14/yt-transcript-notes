@@ -21,4 +21,15 @@ MIN_TRANSCRIPT_LENGTH: int = 50
 NOTE_STYLES: list[str] = [
     "Study Notes",
     "Summary",
+    "Cheat Sheet",
+    "Atomic Notes",
+    "Flashcards",
 ]
+
+# Rough heuristic: ~4 chars per token for English text.
+CHARS_PER_TOKEN: int = 4
+
+# Transcripts longer than this are split into chunks for generation.
+MAX_CHUNK_CHARS: int = 30_000
+
+MAX_HISTORY_ITEMS: int = 20

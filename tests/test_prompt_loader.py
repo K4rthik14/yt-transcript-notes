@@ -20,6 +20,13 @@ def test_load_summary_prompt():
     assert "{{transcript}}" in load_prompt("Summary")
 
 
+def test_load_new_styles():
+    for style in ["Cheat Sheet", "Atomic Notes", "Flashcards"]:
+        prompt = load_prompt(style)
+        assert "{{transcript}}" in prompt
+        assert "Markdown" in prompt
+
+
 def test_load_unsupported_style():
     with pytest.raises(ValueError):
-        load_prompt("Cheat Sheet")
+        load_prompt("Nonexistent Style")

@@ -9,6 +9,9 @@ PROMPTS_DIR = Path(__file__).resolve().parent.parent / "prompts"
 PROMPT_FILES = {
     "Study Notes": "study.md",
     "Summary": "summary.md",
+    "Cheat Sheet": "cheat_sheet.md",
+    "Atomic Notes": "atomic.md",
+    "Flashcards": "flashcards.md",
 }
 
 

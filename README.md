@@ -159,7 +159,7 @@ yt-transcript-notes/
 
 ---
 
-# Note Styles (currently implemented)
+# Note Styles
 
 ## Study Notes
 
@@ -170,6 +170,24 @@ Well-structured notes for revision.
 ## Summary
 
 High-level overview.
+
+---
+
+## Cheat Sheet
+
+Compact quick-reference tables and gotchas.
+
+---
+
+## Atomic Notes
+
+Small reusable `[[linked]]` knowledge chunks for Obsidian.
+
+---
+
+## Flashcards
+
+Q&A cards + key terms + quick quiz for active recall.
 
 ---
 
@@ -195,32 +213,23 @@ The generated notes are immediately usable inside Obsidian or any Markdown edito
 
 # Roadmap
 
-## MVP
+## Done
 
-- [x] Paste transcript
-- [x] Multiple note styles
-- [x] Markdown generation
-- [x] Download Markdown
+- [x] Paste transcript + YouTube URL fetching
+- [x] 5 note styles (Study, Summary, Cheat Sheet, Atomic, Flashcards)
+- [x] Markdown generation (streaming + chunked merge for long videos)
+- [x] Obsidian YAML frontmatter (title/source/style/model/date/tags)
+- [x] Download Markdown + auto-save to `output/` + history + copy box
+- [x] Token estimate + multi-chunk warning
 
 ## Next
 
-- [ ] Auto-generated titles
-- [ ] YAML Frontmatter
-- [ ] Tags
-- [ ] Key Takeaways
-- [ ] Definitions
-- [ ] Action Items
+- [ ] Mermaid mind maps
+- [ ] Custom prompt templates
+- [ ] Transcript file upload
+- [ ] PDF support
 
 ## Future
-
-- [ ] Flashcards
-- [ ] Mermaid diagrams
-- [ ] YouTube URL support
-- [ ] Transcript uploads
-- [ ] PDF support
-- [ ] Podcast transcripts
-- [ ] Batch processing
-- [ ] Local LLM support (Ollama)
 
 ---
 

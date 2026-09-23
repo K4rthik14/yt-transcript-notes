@@ -25,6 +25,10 @@ def initialize_session_state() -> None:
         "transcript": "",
         "is_generating": False,
         "view_mode": "Preview",
+        "include_frontmatter": True,
+        "enable_streaming": True,
+        "history": [],
+        "last_saved_path": "",
     }
 
     for key, value in defaults.items():

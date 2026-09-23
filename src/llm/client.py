@@ -116,3 +116,40 @@ class GeminiClient:
             raise
         except Exception as e:
             raise RuntimeError(f"Gemini API Error: {e}") from e
+
+    def generate_stream(
+        self,
+        prompt: str,
+        model_name: str = DEFAULT_MODEL,
+        temperature: float = DEFAULT_TEMPERATURE,
+        max_output_tokens: int = DEFAULT_MAX_TOKENS,
+    ):  # type: ignore[no-untyped-def]
+        """Yield text chunks as the model generates them.
+
+        Yields:
+            Incremental text deltas.
+
+        Raises:
+            RuntimeError: If Gemini API fails or key is missing.
+        """
+        try:
+            from google.genai import types  # type: ignore
+
+            client = self._ensure_client()
+            config = types.GenerateContentConfig(
+                temperature=temperature,
+                max_output_tokens=max_output_tokens,
+            )
+            stream = client.models.generate_content_stream(
+                model=model_name,
+                contents=prompt,
+                config=config,
+            )
+            for chunk in stream:
+                text = getattr(chunk, "text", None)
+                if text:
+                    yield text
+        except RuntimeError:
+            raise
+        except Exception as e:
+            raise RuntimeError(f"Gemini API Error: {e}") from e

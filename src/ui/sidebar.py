@@ -68,6 +68,18 @@ def render_sidebar() -> None:
             help="Choose how the transcript should be transformed.",
         )
 
+        st.session_state.include_frontmatter = st.checkbox(
+            "Obsidian frontmatter",
+            value=bool(st.session_state.get("include_frontmatter", True)),
+            help="Prepend YAML title/source/style/model/date/tags.",
+        )
+
+        st.session_state.enable_streaming = st.checkbox(
+            "Stream output",
+            value=bool(st.session_state.get("enable_streaming", True)),
+            help="Render tokens live for short transcripts.",
+        )
+
         st.divider()
 
         st.markdown("### About")
