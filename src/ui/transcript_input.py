@@ -6,6 +6,7 @@ import streamlit as st
 
 from src.llm.generator import NoteGenerator
 from src.services.file_export import save_markdown
+from src.services.transcript_import import parse_transcript_bytes
 from src.services.youtube import fetch_transcript_from_url
 from src.utils.constant import (
     CHARS_PER_TOKEN,
@@ -69,6 +70,23 @@ def render_transcript_input() -> None:
                     st.error(f"Failed to fetch transcript: {e}")
 
         # Transcript Text Area
+        uploaded = st.file_uploader(
+            "Upload transcript file (.txt / .md / .srt / .vtt)",
+            type=["txt", "md", "markdown", "srt", "vtt"],
+            disabled=st.session_state.is_generating,
+        )
+        if uploaded is not None:
+            try:
+                imported_text = parse_transcript_bytes(
+                    uploaded.name, uploaded.getvalue()
+                )
+                st.session_state.transcript = imported_text
+                st.session_state.transcript_text_area = imported_text
+                st.toast(f"Loaded {uploaded.name} successfully!", icon="✅")
+                st.rerun()
+            except Exception as e:
+                st.error(f"Failed to import file: {e}")
+
         transcript = st.text_area(
             label="Paste your YouTube transcript",
             value=st.session_state.transcript,

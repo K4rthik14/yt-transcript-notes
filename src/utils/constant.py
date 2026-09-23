@@ -18,12 +18,14 @@ DEFAULT_MAX_TOKENS: int = 4096
 MIN_TRANSCRIPT_LENGTH: int = 50
 
 # Must stay in sync with PROMPT_FILES in src/services/prompt_loader.py
+# (custom *.md files in src/prompts/ are auto-discovered at runtime).
 NOTE_STYLES: list[str] = [
     "Study Notes",
     "Summary",
     "Cheat Sheet",
     "Atomic Notes",
     "Flashcards",
+    "Mindmap",
 ]
 
 # Rough heuristic: ~4 chars per token for English text.

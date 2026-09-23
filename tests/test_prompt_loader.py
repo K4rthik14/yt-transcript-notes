@@ -7,7 +7,8 @@ from src.utils.constant import NOTE_STYLES
 
 
 def test_note_styles_in_sync():
-    assert set(list_note_styles()) == set(NOTE_STYLES)
+    # Core styles must always be discoverable; custom *.md files may add more.
+    assert set(NOTE_STYLES) <= set(list_note_styles())
 
 
 def test_load_study_prompt_contains_placeholder():
@@ -21,10 +22,24 @@ def test_load_summary_prompt():
 
 
 def test_load_new_styles():
-    for style in ["Cheat Sheet", "Atomic Notes", "Flashcards"]:
+    for style in ["Cheat Sheet", "Atomic Notes", "Flashcards", "Mindmap"]:
         prompt = load_prompt(style)
         assert "{{transcript}}" in prompt
         assert "Markdown" in prompt
+
+
+def test_discover_custom_template(tmp_path, monkeypatch):
+    from src.services import prompt_loader as pl
+
+    custom = tmp_path / "my_custom.md"
+    custom.write_text("Hello {{transcript}}", encoding="utf-8")
+    monkeypatch.setattr(pl, "PROMPTS_DIR", tmp_path)
+    pl.load_prompt.cache_clear()
+    try:
+        assert "My Custom" in pl.list_note_styles()
+        assert "{{transcript}}" in pl.load_prompt("My Custom")
+    finally:
+        pl.load_prompt.cache_clear()
 
 
 def test_load_unsupported_style():

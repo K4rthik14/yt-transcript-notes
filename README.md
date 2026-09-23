@@ -21,14 +21,20 @@ Whether you're studying from tutorials, technical talks, lectures, or podcasts, 
 
 ## Features
 
-### MVP
-
-- Paste YouTube transcript
-- Generate AI-powered notes
-- Multiple note styles
-- Obsidian-ready Markdown
-- Copy generated notes
+- Paste transcript, fetch from YouTube URL, or upload `.txt` / `.md` / `.srt` / `.vtt`
+- Generate AI-powered notes (streaming + auto-chunking for long videos)
+- 6 note styles: Study, Summary, Cheat Sheet, Atomic, Flashcards, Mindmap
+- Custom prompt templates: drop any `*.md` with `{{transcript}}` into `src/prompts/`
+- Obsidian-ready Markdown (YAML frontmatter, `[[links]]`, Mermaid)
+- History + auto-save to `output/` + copy box
 - Download as `.md`
+
+---
+
+## Custom Templates
+
+Add a file like `src/prompts/my_style.md` containing `{{transcript}}`.
+It appears automatically in the Note Style dropdown as `My Style`.
 
 ---
 
@@ -45,15 +51,15 @@ Whether you're studying from tutorials, technical talks, lectures, or podcasts, 
 
 ### Version 1.2
 
-- Flashcards
-- Mermaid Mind Maps
-- Obsidian Internal Links
-- Custom Prompt Templates
+- [x] Flashcards
+- [x] Mermaid Mind Maps
+- [x] Obsidian Internal Links (Atomic Notes)
+- [x] Custom Prompt Templates
 
 ### Version 2
 
-- YouTube URL support
-- Upload transcript files
+- [x] YouTube URL support
+- [x] Upload transcript files
 - PDF support
 - Podcast transcripts
 - Batch processing
@@ -191,6 +197,12 @@ Q&A cards + key terms + quick quiz for active recall.
 
 ---
 
+## Mindmap
+
+Mermaid mindmap + branch notes for visual structure.
+
+---
+
 # Why This Project?
 
 Most AI note-taking tools generate generic summaries.
@@ -215,8 +227,9 @@ The generated notes are immediately usable inside Obsidian or any Markdown edito
 
 ## Done
 
-- [x] Paste transcript + YouTube URL fetching
-- [x] 5 note styles (Study, Summary, Cheat Sheet, Atomic, Flashcards)
+- [x] Paste transcript + YouTube URL fetching + file upload (txt/md/srt/vtt)
+- [x] 6 note styles (Study, Summary, Cheat Sheet, Atomic, Flashcards, Mindmap)
+- [x] Custom prompt templates via auto-discovered `src/prompts/*.md`
 - [x] Markdown generation (streaming + chunked merge for long videos)
 - [x] Obsidian YAML frontmatter (title/source/style/model/date/tags)
 - [x] Download Markdown + auto-save to `output/` + history + copy box
@@ -224,9 +237,6 @@ The generated notes are immediately usable inside Obsidian or any Markdown edito
 
 ## Next
 
-- [ ] Mermaid mind maps
-- [ ] Custom prompt templates
-- [ ] Transcript file upload
 - [ ] PDF support
 
 ## Future

@@ -3,7 +3,8 @@
 import streamlit as st
 
 from src.llm.client import is_configured
-from src.utils.constant import GEMINI_MODELS, NOTE_STYLES
+from src.services.prompt_loader import list_note_styles
+from src.utils.constant import GEMINI_MODELS
 
 
 def render_sidebar() -> None:
@@ -55,17 +56,18 @@ def render_sidebar() -> None:
 
         st.subheader("Output Configuration")
 
-        style_index = (
-            NOTE_STYLES.index(st.session_state.selected_style)
-            if st.session_state.selected_style in NOTE_STYLES
-            else 0
-        )
+        styles = list_note_styles()
+        if st.session_state.selected_style not in styles:
+            st.session_state.selected_style = styles[0] if styles else ""
+        style_index = styles.index(st.session_state.selected_style) if styles else 0
 
         st.session_state.selected_style = st.selectbox(
             "Note Style",
-            options=NOTE_STYLES,
+            options=styles,
             index=style_index,
-            help="Choose how the transcript should be transformed.",
+            help="Choose how the transcript should be transformed. "
+            "Drop a custom *.md template with {{transcript}} into "
+            "src/prompts/ to add your own style.",
         )
 
         st.session_state.include_frontmatter = st.checkbox(
