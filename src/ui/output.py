@@ -7,7 +7,7 @@ from src.utils.helper import generate_filename
 
 
 def render_output() -> None:
-    """Render output control toolbar, formatted markdown / raw view, and download options."""
+    """Render output toolbar, markdown preview / raw view, and download."""
     with st.container():
         st.subheader("📝 Generated Notes")
 

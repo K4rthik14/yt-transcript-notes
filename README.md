@@ -133,40 +133,33 @@ Allows every token to attend to every other token.
 ```
 yt-transcript-notes/
 │
-├── app.py
-│
-├── prompts/
-│   ├── study.md
-│   ├── summary.md
-│   ├── cheat_sheet.md
-│   ├── atomic.md
-│   └── flashcards.md
-│
-├── templates/
-│   └── obsidian.md
-│
-├── output/
-│
-├── assets/
-│
-├── README.md
+├── app.py                  # Streamlit entry point
+├── src/
+│   ├── llm/                # Gemini client + note generator
+│   ├── prompts/            # study.md, summary.md
+│   ├── services/           # youtube, prompt_loader, file_export
+│   ├── ui/                 # sidebar, transcript_input, output, download
+│   └── utils/              # constants, helpers
+├── tests/                  # pytest suite
+├── output/                 # saved notes (gitignored)
 ├── requirements.txt
-└── .gitignore
+├── pyproject.toml          # pytest + ruff config
+└── .env.example
 ```
 
 ---
 
 # Tech Stack
 
-- Python
+- Python 3.11+
 - Streamlit
-- OpenAI / Gemini / OpenRouter
-- Markdown
-- Obsidian
+- Gemini via `google-genai` SDK (v1+)
+- `youtube-transcript-api` v1+ for URL fetching
+- Markdown + Obsidian
 
 ---
 
-# Note Styles
+# Note Styles (currently implemented)
 
 ## Study Notes
 
@@ -177,24 +170,6 @@ Well-structured notes for revision.
 ## Summary
 
 High-level overview.
-
----
-
-## Cheat Sheet
-
-Compact quick-reference notes.
-
----
-
-## Atomic Notes
-
-Small reusable knowledge chunks.
-
----
-
-## Flashcards *(Coming Soon)*
-
-Question and answer format for active recall.
 
 ---
 
@@ -270,10 +245,19 @@ git clone https://github.com/<username>/yt-transcript-notes.git
 
 cd yt-transcript-notes
 
+python -m venv venv
+source venv/bin/activate
+
 pip install -r requirements.txt
+
+cp .env.example .env
+# edit .env and set GEMINI_API_KEY
 
 streamlit run app.py
 ```
+
+> The app renders even without an API key. Generation requires
+> `GEMINI_API_KEY` in `.env` or Streamlit secrets.
 
 ---
 

@@ -1,6 +1,7 @@
 """YouTube transcript fetching service using youtube-transcript-api."""
 
 import re
+
 from youtube_transcript_api import (
     CouldNotRetrieveTranscript,
     InvalidVideoId,
@@ -75,35 +76,25 @@ def fetch_transcript_from_url(url: str) -> str:
 
         return full_text
 
-    except VideoUnavailable:
-        raise RuntimeError(
-            "This video is unavailable or cannot be accessed."
-        )
+    except VideoUnavailable as e:
+        raise RuntimeError("This video is unavailable or cannot be accessed.") from e
 
-    except NoTranscriptFound:
-        raise RuntimeError(
-            "No transcript is available for this video."
-        )
+    except NoTranscriptFound as e:
+        raise RuntimeError("No transcript is available for this video.") from e
 
-    except TranscriptsDisabled:
+    except TranscriptsDisabled as e:
         raise RuntimeError(
             "The creator has disabled transcripts for this video."
-        )
+        ) from e
 
-    except InvalidVideoId:
-        raise RuntimeError(
-            "Invalid YouTube Video ID."
-        )
+    except InvalidVideoId as e:
+        raise RuntimeError("Invalid YouTube Video ID.") from e
 
-    except CouldNotRetrieveTranscript:
-        raise RuntimeError(
-            "Could not retrieve transcript from YouTube."
-        )
+    except CouldNotRetrieveTranscript as e:
+        raise RuntimeError("Could not retrieve transcript from YouTube.") from e
 
     except (ValueError, RuntimeError):
         raise
 
     except Exception as e:
-        raise RuntimeError(
-            f"Failed to fetch YouTube transcript: {e}"
-        )
+        raise RuntimeError(f"Failed to fetch YouTube transcript: {e}") from e

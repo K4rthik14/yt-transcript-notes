@@ -3,9 +3,7 @@
 import streamlit as st
 
 
-def render_download_button(
-    markdown: str, filename: str = "notes.md"
-) -> None:
+def render_download_button(markdown: str, filename: str = "notes.md") -> None:
     """
     Render markdown download button.
 

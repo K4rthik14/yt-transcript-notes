@@ -98,8 +98,8 @@ def render_transcript_input() -> None:
 
             if len(clean_text) < MIN_TRANSCRIPT_LENGTH:
                 st.warning(
-                    f"Transcript is too short. Minimum requirement is {MIN_TRANSCRIPT_LENGTH} characters "
-                    f"(currently {len(clean_text)} characters)."
+                    f"Transcript too short: {len(clean_text)} chars, "
+                    f"minimum is {MIN_TRANSCRIPT_LENGTH}."
                 )
                 return
 

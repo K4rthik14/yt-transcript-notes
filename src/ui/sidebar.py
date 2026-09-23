@@ -2,6 +2,7 @@
 
 import streamlit as st
 
+from src.llm.client import is_configured
 from src.utils.constant import GEMINI_MODELS, NOTE_STYLES
 
 
@@ -9,6 +10,13 @@ def render_sidebar() -> None:
     """Render application settings and controls in the sidebar."""
     with st.sidebar:
         st.header("⚙️ Settings")
+
+        if not is_configured():
+            st.warning(
+                "GEMINI_API_KEY not set. Add it to `.env` or "
+                "Streamlit secrets to enable generation.",
+                icon="🔑",
+            )
 
         st.subheader("Model Configuration")
 
@@ -31,7 +39,7 @@ def render_sidebar() -> None:
             max_value=1.0,
             value=float(st.session_state.temperature),
             step=0.05,
-            help="Higher values make output more creative, lower values more deterministic.",
+            help="Higher values are more creative, lower more deterministic.",
         )
 
         st.session_state.max_tokens = st.slider(

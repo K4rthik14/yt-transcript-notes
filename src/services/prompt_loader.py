@@ -1,8 +1,7 @@
 # src/services/prompt_loader.py
 
-
+from functools import lru_cache
 from pathlib import Path
-
 
 PROMPTS_DIR = Path(__file__).resolve().parent.parent / "prompts"
 
@@ -13,6 +12,12 @@ PROMPT_FILES = {
 }
 
 
+def list_note_styles() -> list[str]:
+    """Return the supported note styles."""
+    return list(PROMPT_FILES.keys())
+
+
+@lru_cache(maxsize=16)
 def load_prompt(note_style: str) -> str:
     """
     Load the prompt template for the selected note style.
