@@ -22,3 +22,16 @@ def test_extract_video_id_valid(url, expected):
 def test_extract_video_id_invalid(url):
     with pytest.raises(ValueError):
         extract_video_id(url)
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://example.com/watch?v=dQw4w9WgXcQ",
+        "https://youtu.be/dQw4w9WgXcQextra",
+        "https://youtube.com.example.com/shorts/dQw4w9WgXcQ",
+    ],
+)
+def test_reject_unrelated_links(url):
+    with pytest.raises(ValueError):
+        extract_video_id(url)

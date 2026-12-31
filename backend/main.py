@@ -34,7 +34,7 @@ app = FastAPI(
 # Allow the Next.js dev server to call this API during local development.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -73,7 +73,7 @@ def fetch_youtube_transcript(
     except Exception as e:
         raise HTTPException(
             status_code=500,
-            detail=f"Unexpected error: {e}",
+            detail="Service temporarily unavailable.",
         ) from e
 
     character_count, word_count = calculate_text_stats(transcript)
@@ -135,6 +135,16 @@ def generate_notes(request: GenerateNotesRequest) -> GenerateNotesResponse:
             ),
         )
 
+    from src.llm.client import is_configured
+    from src.utils.constant import GEMINI_MODELS, MAX_CHUNK_CHARS
+
+    if len(clean_text) > MAX_CHUNK_CHARS:
+        raise HTTPException(status_code=413, detail="Transcript too long for AI.")
+    if request.model_name not in GEMINI_MODELS:
+        raise HTTPException(status_code=400, detail="Unsupported model.")
+    if not is_configured():
+        raise HTTPException(status_code=501, detail="Use browser extraction.")
+
     try:
         # Imported lazily so the app still boots if the optional
         # google-generativeai dependency is unavailable.
@@ -149,13 +159,17 @@ def generate_notes(request: GenerateNotesRequest) -> GenerateNotesResponse:
             max_output_tokens=request.max_output_tokens,
         )
     except (ValueError, RuntimeError) as e:
-        # Missing/invalid API key, Gemini API failure, or prompt load
-        # failure. These already carry user-facing messages.
-        raise HTTPException(status_code=400, detail=str(e)) from e
+        if getattr(e.__cause__, "code", None) == 429 or "RESOURCE_EXHAUSTED" in str(e):
+            raise HTTPException(
+                status_code=429, detail="AI limit reached. Try again tomorrow."
+            ) from e
+        raise HTTPException(
+            status_code=503, detail="AI temporarily unavailable."
+        ) from e
     except Exception as e:
         raise HTTPException(
             status_code=500,
-            detail=f"Unexpected error: {e}",
+            detail="Service temporarily unavailable.",
         ) from e
 
     return GenerateNotesResponse(markdown=markdown)

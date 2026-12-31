@@ -1,6 +1,7 @@
 """YouTube transcript fetching service using youtube-transcript-api."""
 
 import re
+from urllib.parse import parse_qs, urlsplit
 
 from youtube_transcript_api import (
     CouldNotRetrieveTranscript,
@@ -28,12 +29,26 @@ def extract_video_id(url: str) -> str:
     if not url or not url.strip():
         raise ValueError("Please enter a valid YouTube URL.")
 
-    clean_url = url.strip()
-    pattern = r"(?:v=|\/|be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})"
-    match = re.search(pattern, clean_url)
+    parsed = urlsplit(url.strip())
+    host = parsed.hostname
+    parts = parsed.path.strip("/").split("/")
+    video_id = ""
+    if parsed.scheme in {"http", "https"}:
+        if host in {"youtu.be", "www.youtu.be"}:
+            video_id = parts[0]
+        elif host in {
+            "youtube.com",
+            "www.youtube.com",
+            "m.youtube.com",
+            "music.youtube.com",
+        }:
+            if parts[0] == "watch":
+                video_id = parse_qs(parsed.query).get("v", [""])[0]
+            elif len(parts) > 1 and parts[0] in {"embed", "shorts", "live"}:
+                video_id = parts[1]
 
-    if match:
-        return match.group(1)
+    if re.fullmatch(r"[a-zA-Z0-9_-]{11}", video_id):
+        return video_id
 
     raise ValueError("Invalid YouTube URL format. Could not extract Video ID.")
 
@@ -97,4 +112,6 @@ def fetch_transcript_from_url(url: str) -> str:
         raise
 
     except Exception as e:
-        raise RuntimeError(f"Failed to fetch YouTube transcript: {e}") from e
+        raise RuntimeError(
+            "Could not retrieve captions. Paste the transcript instead."
+        ) from e

@@ -7,7 +7,8 @@
  */
 
 const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
+  process.env.NEXT_PUBLIC_API_BASE_URL ??
+  (process.env.NODE_ENV === "development" ? "http://localhost:8000" : "");
 
 /** Error thrown for any failed API call, with a human-readable message. */
 export class ApiError extends Error {
@@ -29,9 +30,6 @@ export interface TranscriptResponse {
 export interface GenerateNotesRequest {
   transcript: string;
   note_style: string;
-  model_name: string;
-  temperature: number;
-  max_output_tokens: number;
 }
 
 export interface GenerateNotesResponse {
@@ -107,9 +105,7 @@ async function request<T>(
       throw new ApiError("Request timed out. Please try again.", 0);
     }
     throw new ApiError(
-      "Could not reach the backend. Make sure it is running on " +
-        API_BASE_URL +
-        ".",
+      "Could not connect. Check your connection and try again.",
       0,
     );
   } finally {
@@ -118,7 +114,9 @@ async function request<T>(
 }
 
 /** Fetch a plain-text transcript for a YouTube URL. */
-export function fetchYouTubeTranscript(url: string): Promise<TranscriptResponse> {
+export function fetchYouTubeTranscript(
+  url: string,
+): Promise<TranscriptResponse> {
   return request<TranscriptResponse>(
     "/api/transcript/youtube",
     { method: "POST", body: JSON.stringify({ url }) },
